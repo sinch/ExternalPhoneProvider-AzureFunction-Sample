@@ -1,0 +1,64 @@
+{
+  "deployment": {
+    "enabled": true,
+    "providerName": "sinch-build",
+    "languages": [
+      "javascript"
+    ],
+    "supportedEndpointRegions": [
+      "global",
+      "eu"
+    ],
+    "authentication": {
+      "mode": "apiKey",
+      "identityKeyVaultSecretName": "sinch-build-key-id",
+      "keyVaultSecretName": "sinch-build-key-secret"
+    },
+    "environmentVariables": {
+      "SINCH_BUILD_REGION": {
+        "displayName": "Sinch Build Conversation API region (us, eu or br)",
+        "description": "The Sinch Conversation API region where your project and app are provisioned. There is no default: choose us, eu, or br.",
+        "source": "input",
+        "required": true,
+        "validation": {
+          "type": "pattern",
+          "pattern": "^(us|eu|br)$"
+        }
+      },
+      "SINCH_BUILD_PROJECT_ID": {
+        "displayName": "Sinch Build Project ID",
+        "description": "Your Sinch project identifier from the Sinch Customer Dashboard.",
+        "source": "input",
+        "required": true,
+        "validation": {
+          "type": "pattern",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        }
+      },
+      "SINCH_BUILD_APP_ID": {
+        "displayName": "Sinch Build Conversation App ID",
+        "description": "Your Sinch Conversation API app identifier configured with an SMS channel and default SMS sender.",
+        "source": "input",
+        "required": true,
+        "validation": {
+          "type": "pattern",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        }
+      }
+    },
+    "routes": {
+      "global": {
+        "smsEndpoint": "https://developers.sinch.com/docs/conversation/api-reference/conversation/tag/Messages",
+        "voiceEndpoint": "https://developers.sinch.com/docs/conversation/api-reference/conversation/tag/Messages",
+        "timeoutMilliseconds": 2000,
+        "retryIntervalSeconds": 30
+      },
+      "eu": {
+        "smsEndpoint": "https://developers.sinch.com/docs/conversation/api-reference/conversation/tag/Messages",
+        "voiceEndpoint": "https://developers.sinch.com/docs/conversation/api-reference/conversation/tag/Messages",
+        "timeoutMilliseconds": 2000,
+        "retryIntervalSeconds": 30
+      }
+    }
+  }
+}

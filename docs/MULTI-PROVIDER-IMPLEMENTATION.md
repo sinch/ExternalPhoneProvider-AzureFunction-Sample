@@ -84,8 +84,8 @@ and let Azure Identity manage token caching and renewal.
 | Runtime | Integration points |
 | --- | --- |
 | JavaScript | Use a separate `CredentialTokenService` from [credentials.js](../javascript/src/functions/credentials.js) for each account; connect the contexts to [SendOtp.js](../javascript/src/functions/SendOtp.js). |
-| C# | Give each account its own provider and OAuth credential context; register them in [Program.cs](../dotnet/Program.cs) and select the context in [SendOtp.cs](../dotnet/Functions/SendOtp.cs). |
-| Python | Use a separate credential service from [credentials.py](../python/src/credentials.py) for each account and select the context in [function_app.py](../python/function_app.py). |
+| C# | Give each account its own provider and OAuth credential context; register them in [Program.cs](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/dotnet/Program.cs) and select the context in [SendOtp.cs](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/dotnet/Functions/SendOtp.cs). |
+| Python | Use a separate credential service from [credentials.py](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/python/src/credentials.py) for each account and select the context in [function_app.py](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/python/function_app.py). |
 
 Attach the required managed identities to the Function App and authorize each identity for its
 intended application and provider. Keep tokens tied to their account, tenant, and scope.

@@ -152,8 +152,8 @@ after setup, and retain the deployment summary and policy snapshots in restricte
 <a id="optional-local-development-and-manual-deployment"></a>
 ## Custom deployment
 
-For code changes, follow the [JavaScript](../javascript/README.md), [C#](../dotnet/README.md), or
-[Python](../python/README.md) guide. Use local test keys and offline tests. Keep local Functions
+For code changes, follow the [JavaScript](../javascript/README.md), [C#](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/dotnet/README.md), or
+[Python](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/python/README.md) guide. Use local test keys and offline tests. Keep local Functions
 hosts accessible only from the local machine; Easy Auth runs in Azure.
 
 For manual deployment:

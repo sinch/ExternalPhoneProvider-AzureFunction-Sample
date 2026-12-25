@@ -105,7 +105,7 @@ pwsh -NoProfile -Command '
 - **Application**: Press **Enter** at the numbered list to choose **Create a new application**, then enter a display name (for example `Sinch Engage BYOT`) at the next prompt. On reruns, select your existing application client ID.
 - **Azure region**: Choose a region close to your Microsoft Entra tenant and Sinch Engage region (for example `australiaeast` for `au`).
 - **Provider**: Confirm `sinch-engage`.
-- **`SINCH_ENGAGE_REGION`**: Enter `us`, `eu`, or `au`. There is no default; it must match your Sinch Engage account region.
+- **`SINCH_ENGAGE_REGION`**: Enter `us`, `eu`, or `au`. There is no default; it must match your Sinch Engage account region. An EU tenant does not select `eu` automatically: if your data must stay in the EU, use a Sinch Engage account in the `eu` region and enter `eu`.
 - **`SINCH_ENGAGE_SOURCE_NUMBER`**: Optionally enter a registered E.164 sender number (for example `+61400000000`), such as an AU sender required for AU network termination. Leave blank to use your account's default sender.
 - **Service plan**: Choose **`1` (`FC1` Flex Consumption)** for pay-per-use scaling with a free grant, or **`2` (`EP1` Premium)** for a warm instance without cold starts.
 - **Resource prefix**: Enter 2–8 lowercase letters or digits starting with a letter (for example `contoso`).
