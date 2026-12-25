@@ -6,7 +6,8 @@
       "javascript"
     ],
     "supportedEndpointRegions": [
-      "global"
+      "global",
+      "eu"
     ],
     "authentication": {
       "mode": "apiKey",
@@ -36,6 +37,12 @@
     },
     "routes": {
       "global": {
+        "smsEndpoint": "https://developers.app.sinch.com/docs/api/messages/send-messages",
+        "voiceEndpoint": "https://developers.app.sinch.com/docs/api/messages/send-messages",
+        "timeoutMilliseconds": 2000,
+        "retryIntervalSeconds": 30
+      },
+      "eu": {
         "smsEndpoint": "https://developers.app.sinch.com/docs/api/messages/send-messages",
         "voiceEndpoint": "https://developers.app.sinch.com/docs/api/messages/send-messages",
         "timeoutMilliseconds": 2000,

@@ -98,10 +98,30 @@ jobs:
             "SHA-256: \`${SHA_LINE}\`" \
             "${GH_REPO}" "${COMMIT_SHA}" "${TAG_NAME}" "${PROVIDER}" "${GUIDE}")"
 
-          gh release create "$TAG_NAME" \
-            "${DIR}/released-package.zip" \
-            "${DIR}/SHA256SUMS.txt" \
-            --target "$COMMIT_SHA" \
-            --title "$TITLE" \
-            --latest=false \
-            --notes "$NOTES"
+          # A release made on the GitHub website already exists when this job starts, so add the files to it.
+          # A finished release is never changed: customers may already have it.
+          if STATE="$(gh release view "$TAG_NAME" --json isPrerelease,assets \
+            --jq '"\(.isPrerelease) \([.assets[].name] | contains(["released-package.zip", "SHA256SUMS.txt"]))"' 2>/dev/null)"; then
+            if [ "$STATE" = "false true" ]; then
+              echo "Release ${TAG_NAME} is already published with its files. Use a new version." >&2
+              exit 1
+            fi
+            gh release upload "$TAG_NAME" \
+              "${DIR}/released-package.zip" \
+              "${DIR}/SHA256SUMS.txt" \
+              --clobber
+            gh release edit "$TAG_NAME" \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --draft=false \
+              --prerelease=false \
+              --latest=false
+          else
+            gh release create "$TAG_NAME" \
+              "${DIR}/released-package.zip" \
+              "${DIR}/SHA256SUMS.txt" \
+              --target "$COMMIT_SHA" \
+              --title "$TITLE" \
+              --latest=false \
+              --notes "$NOTES"
+          fi

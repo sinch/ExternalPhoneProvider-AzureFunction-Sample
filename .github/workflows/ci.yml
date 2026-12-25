@@ -5,6 +5,9 @@ on:
     branches: [main, byot]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   epp-setup:
     name: EPP setup (${{ matrix.os }})

@@ -23,7 +23,51 @@ try {
         Assert (-not $provider.Settings.ContainsKey('EPP_PROVIDER_TENANT_ID') -and $provider.Languages -ceq 'javascript') 'Metadata can restrict runtimes without requiring an outbound OAuth authority.'
         Assert-Throws { Get-EppProvider -AssetDirectory $AssetDirectory -Provider Sample -EndpointRegion eu -NonInteractive } "does not support.*eu"
         $cyot = @(Get-EppProviderCatalog -AssetDirectory $SetupDirectory)
-        Assert (($cyot.id | Sort-Object) -join ',' -ceq 'infobip,sinch-engage,soprano,telesign') 'Catalogue lists the built-in providers plus sinch-engage.'
+        Assert (($cyot.id | Sort-Object) -join ',' -ceq 'infobip,sinch-build,sinch-engage,soprano,telesign') 'Catalogue lists the built-in providers plus sinch-build and sinch-engage.'
+        # Setup selects the EU route for EU tenants. Both Sinch providers must accept it, and the customer still chooses the Sinch region.
+        foreach ($case in @(
+            @{ Id = 'sinch-build'; Setting = 'SINCH_BUILD_REGION'; Values = @{ SINCH_BUILD_REGION = 'eu'; SINCH_BUILD_PROJECT_ID = 'proj-1'; SINCH_BUILD_APP_ID = 'app-1' } }
+            @{ Id = 'sinch-engage'; Setting = 'SINCH_ENGAGE_REGION'; Values = @{ SINCH_ENGAGE_REGION = 'eu' } }
+        )) {
+            foreach ($tenant in @(@{ Scope = 'EU'; Route = 'eu' }, @{ Scope = 'NA'; Route = 'global' }, @{ Scope = 'OC'; Route = 'global' })) {
+                $route = Resolve-EppEndpointRegion -TenantRegionScope $tenant.Scope
+                $sinch = Get-EppProvider -AssetDirectory $SetupDirectory -Provider $case.Id -EndpointRegion $route -NonInteractive
+                Assert ($sinch.EndpointRegion -ceq $tenant.Route) "$($case.Id) must support $($tenant.Scope) tenants."
+                Assert ($sinch.Settings.EPP_PROVIDER_TIMEOUT_MS -ceq '2000') "$($case.Id) must keep the 2000 ms timeout for $($tenant.Scope) tenants."
+                $sinchValues = Get-EppProviderEnvironment -ProviderConfiguration $sinch -Values $case.Values -NonInteractive
+                Assert ($sinchValues[$case.Setting] -ceq 'eu') "$($case.Id) must accept the Sinch EU region for $($tenant.Scope) tenants."
+            }
+            $sinchRoutes = (Get-EppProviderDefinition -AssetDirectory $SetupDirectory -Provider $case.Id).Profile['deployment']['routes']
+            Assert ((ConvertTo-Json $sinchRoutes['eu']) -ceq (ConvertTo-Json $sinchRoutes['global'])) "$($case.Id) routes must match, because the region setting selects the Sinch host."
+        }
+        # Sinch Build (shipped apiKey profile): setup must accept it, require region/project/app, and use 2000 ms timeout.
+        $buildDefinition = Get-EppProviderDefinition -AssetDirectory $SetupDirectory -Provider 'sinch-build'
+        Assert ($buildDefinition.Id -ceq 'sinch-build' -and $null -eq $buildDefinition.TenantId) 'Sinch Build must load as an apiKey provider without a Security Store tenant.'
+        Assert ($buildDefinition.Profile['deployment']['providerName'] -ceq 'sinch-build') 'Sinch Build providerName must equal its catalog ID.'
+        $build = Get-EppProvider -AssetDirectory $SetupDirectory -Provider 'sinch-build' -EndpointRegion global -NonInteractive
+        Assert ($null -eq $build.TenantId -and -not $build.Settings.ContainsKey('EPP_PROVIDER_TENANT_ID')) 'Sinch Build must not require an OAuth tenant.'
+        Assert ($build.Settings.EPP_PROVIDER_TIMEOUT_MS -ceq '2000') 'Sinch Build timeout must be 2000 ms to fit within Entra limits.'
+        Assert ($build.EnvironmentVariables['SINCH_BUILD_REGION']['required'] -and -not $build.EnvironmentVariables['SINCH_BUILD_REGION'].Contains('default')) 'The Build region must be a required input with no default.'
+        foreach ($region in @('us', 'eu', 'br')) {
+            $resolvedBuild = Get-EppProviderEnvironment -ProviderConfiguration $build -Values @{
+                SINCH_BUILD_REGION = $region
+                SINCH_BUILD_PROJECT_ID = 'proj-01HBZ_abc'
+                SINCH_BUILD_APP_ID = '01HBZAPP123456'
+            } -NonInteractive
+            Assert ($resolvedBuild.SINCH_BUILD_REGION -ceq $region -and $resolvedBuild.SINCH_BUILD_PROJECT_ID -ceq 'proj-01HBZ_abc' -and $resolvedBuild.SINCH_BUILD_APP_ID -ceq '01HBZAPP123456') "Accept Build settings for region $region."
+        }
+        foreach ($invalidRegion in @('au', 'US', '', 'us,eu')) {
+            Assert-Throws { Get-EppProviderEnvironment -ProviderConfiguration $build -Values @{
+                SINCH_BUILD_REGION = $invalidRegion
+                SINCH_BUILD_PROJECT_ID = 'proj-1'
+                SINCH_BUILD_APP_ID = 'app-1'
+            } -NonInteractive } 'Invalid provider environment|required'
+        }
+        Assert-Throws { Get-EppProviderEnvironment -ProviderConfiguration $build -Values @{
+            SINCH_BUILD_REGION = 'us'
+            SINCH_BUILD_PROJECT_ID = '../evil'
+            SINCH_BUILD_APP_ID = 'app-1'
+        } -NonInteractive } 'Invalid provider environment'
         # Sinch Engage (shipped apiKey profile): setup must accept it. providerName has to equal the catalog ID,
         # which is how a display-style name like "Sinch Engage" once made setup reject the profile.
         $engageDefinition = Get-EppProviderDefinition -AssetDirectory $SetupDirectory -Provider 'sinch-engage'

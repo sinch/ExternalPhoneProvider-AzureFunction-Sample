@@ -9,10 +9,14 @@ This reference describes the shipped runtimes, packages, settings, and provider 
 | Runtime | Azure target | Guide |
 | --- | --- | --- |
 | JavaScript | Node.js 22, Functions v4 | [JavaScript](javascript/README.md) |
-| C# | .NET 10 isolated worker, Functions v4 | [C#](dotnet/README.md) |
-| Python | Python 3.11, Functions v4 | [Python](python/README.md) |
+| C# | .NET 10 isolated worker, Functions v4 | [C# in Microsoft's sample](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/dotnet/README.md) |
+| Python | Python 3.11, Functions v4 | [Python in Microsoft's sample](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/blob/main/python/README.md) |
 
-Guided setup uses one runtime and one provider per Function App. Each deployment supports SMS and voice.
+The Sinch packages use JavaScript. The C# and Python source code is in Microsoft's sample repository,
+not in this one. The C# and Python details below apply to that repository.
+
+Guided setup uses one runtime and one provider per Function App. The supported channels
+depend on the provider. See the [provider comparison](README.md#which-sinch-provider-should-i-choose).
 
 For advanced deployment scenarios, follow the [multi-region resiliency guide](docs/MULTI-REGION-RESILIENCY.md)
 or [multi-provider guide](docs/MULTI-PROVIDER-IMPLEMENTATION.md).

@@ -17,6 +17,11 @@
       "file": "infobip.json"
     },
     {
+      "id": "sinch-build",
+      "displayName": "Sinch Build",
+      "file": "sinch-build.json"
+    },
+    {
       "id": "sinch-engage",
       "displayName": "Sinch Engage",
       "file": "sinch-engage.json"
